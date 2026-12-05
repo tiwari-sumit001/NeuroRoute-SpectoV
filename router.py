@@ -65,17 +65,36 @@ def retrieve(query, docs=DOCS, k=3):
 
 
 def _provider(query, tier, context=""):
-    key=os.getenv("OPENAI_API_KEY")
-    if not key:return None
+    key = os.getenv("GROQ_API_KEY")
+    if not key:
+        return None
     try:
         from openai import OpenAI
-        client=OpenAI(api_key=key,base_url=os.getenv("OPENAI_BASE_URL") or None,timeout=20)
-        model=os.getenv({"fast":"FAST_MODEL","medium":"MEDIUM_MODEL","strong":"STRONG_MODEL"}[tier],"gpt-4o-mini")
-        system="You are NeuroRoute, a concise assistant. Distinguish facts in supplied context from inference. If evidence is missing, say so."
-        if context:system+="\nUse this retrieved context and cite its title in brackets:\n"+context
-        res=client.chat.completions.create(model=model,messages=[{"role":"system","content":system},{"role":"user","content":query}],temperature=0.2,max_tokens=450)
+        client = OpenAI(
+            api_key=key,
+            base_url=os.getenv("GROQ_BASE_URL") or "https://api.groq.com/openai/v1",
+            timeout=20,
+        )
+        defaults = {
+            "fast": "llama-3.1-8b-instant",
+            "medium": "llama-3.3-70b-versatile",
+            "strong": "llama-3.3-70b-versatile",
+        }
+        env_name = {"fast": "FAST_MODEL", "medium": "MEDIUM_MODEL", "strong": "STRONG_MODEL"}[tier]
+        model = os.getenv(env_name) or defaults[tier]
+        system = "You are NeuroRoute, a concise assistant. Distinguish facts in supplied context from inference. If evidence is missing, say so."
+        if context:
+            system += "\nUse this retrieved context and cite its title in brackets:\n" + context
+        res = client.chat.completions.create(
+            model=model,
+            messages=[{"role": "system", "content": system}, {"role": "user", "content": query}],
+            temperature=0.2,
+            max_tokens=450,
+        )
         return res.choices[0].message.content
-    except Exception:return None
+    except Exception as e:
+        print(f"[NeuroRoute] Groq call failed ({tier}): {e}")
+        return None
 
 
 def answer(query, route, docs=DOCS):
