@@ -17,9 +17,6 @@ Try Easy, RAG, and High-risk presets. Inspect each generated route graph, then a
 ## Architecture
 Input -> Complexity estimator -> dynamic model/tool graph -> execution -> confidence check -> escalation/termination. Components include a fast heuristic responder, lexical RAG retrieval, optional provider-backed model tiers, calculator, verifier gate and confidence gate. Cost is estimated from configurable sample rates and approximate token counts; latency is measured wall-clock time.
 
-## Deploy
-Push to GitHub, then create a Streamlit Community Cloud app from `app.py`. Configure dependencies from `requirements.txt` and add provider values from `.env.example` in app secrets. Never commit `.env` or API keys. Other container hosts can run `streamlit run app.py --server.address 0.0.0.0 --server.port $PORT`.
-
 ## Limitations
 This is a transparent prototype, not production-grade self-optimization. Complexity and confidence heuristics need calibration; local retrieval is lexical; cost rates are illustrative; external model behavior and latency vary. The benchmark's relative compute units are a proxy, not measured savings. Evaluate on a labeled prompt set and real provider metrics before making performance claims.
 
