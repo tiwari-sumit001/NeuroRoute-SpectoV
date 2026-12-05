@@ -33,7 +33,7 @@ def estimate(query, risk="Normal", latency_budget="Balanced"):
           "high_impact":["medical","legal","financial","security","production","critical","high risk"],
           "knowledge":["according to","our policy","document","docs","company","uploaded","knowledge base","cite","source"],
           "tool":["calculate","sum","average","percentage","percent","convert","compute","multiply","product"]}
-    hits={k:[x for x in v if x in q] for k,v in cues.items()}
+    hits={k:[x for x in v if re.search(r"\b"+re.escape(x)+r"\b", q)] for k,v in cues.items()}
     score+=min(.28,len(hits['multi_step'])*.12)+min(.32,len(hits['high_impact'])*.22)+min(.22,len(hits['knowledge'])*.18)+(.08 if hits['tool'] else 0)
     if '?' in query and words<12: score-=.05
     if risk=="High": score+=.22
